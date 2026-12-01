@@ -172,7 +172,7 @@ p:has([data-draft-project-trigger]) *{font-weight:400 !important}
 [data-chat-composer-form] button[aria-label="Submit message"]:disabled,[data-chat-composer-form] button[aria-label="Send message"]:disabled{opacity:.85 !important}
 
 /* inside a thread: one-row composer, like Cursor's "Send follow-up" bar */
-[data-chat-column]:has([data-timeline-row-kind]) [data-slot="composer-host"]{border-radius:14px !important}
+[data-chat-column]:has([data-timeline-row-kind]) [data-slot="composer-host"]{border-radius:24px !important}
 [data-chat-column]:has([data-timeline-row-kind]) [data-chat-composer-surface]{display:flex !important;flex-wrap:wrap;align-items:center}
 [data-chat-column]:has([data-timeline-row-kind]) [data-chat-composer-surface] > *{flex:0 0 100%;order:-1;min-width:0}
 [data-chat-column]:has([data-timeline-row-kind]) [data-chat-composer-surface] > [data-chat-composer-body]{order:1;flex:1 1 0% !important;padding:9px 8px 9px 6px !important}

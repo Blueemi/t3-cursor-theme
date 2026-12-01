@@ -29,7 +29,7 @@ To go back to the stock look, pick the **T3 Code** theme.
 - The details panel on the right is flat.
 
 **Composer**
-- Inside a thread, the composer is a single row: a round **+**, the text, the model name with a ⌄, the mic, and a round send button.
+- Inside a thread, the composer is a single pill-shaped row: a round **+**, the text, the model name with a ⌄, the mic, and a round send button.
 - A new, empty thread shows a 608pt-wide composer with the project picker above it.
 
 ## Files
