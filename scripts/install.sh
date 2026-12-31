@@ -1,10 +1,10 @@
 #!/bin/sh
-# Builds the theme and copies it into T3 Code's themes folder.
+# Install both choices in T3 Code's Appearance settings.
 set -e
 cd "$(dirname "$0")/.."
-node scripts/build.mjs
 dest="${T3_THEMES_DIR:-$HOME/.t3/userdata/themes}"
 mkdir -p "$dest"
-cp cursor-dark.json "$dest/cursor-dark.json"
-echo "Installed to $dest/cursor-dark.json"
-echo "In T3 Code, pick \"Cursor\" in Settings > Appearance (pick it again if it is already selected)."
+node scripts/build.mjs --plain-dir "$dest"
+cp cursor-dark.png cursor-dark.json "$dest/"
+echo "Installed to $dest"
+echo 'In T3 Code, pick "Cursor" for snow or "Cursor (No Snow)" in Settings > Appearance.'

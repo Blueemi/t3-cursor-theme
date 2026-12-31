@@ -1,0 +1,216 @@
+/* Only the decorations use nearest-neighbor scaling. Keep the editor,
+   messages and their attachments on the normal rendering path. */
+[data-chat-header]::before,
+[data-chat-header]::after,
+[data-chat-composer-overlay]::after,
+[data-chat-composer-overlay] > div:has(> [data-chat-composer-stack])::after,
+[data-chat-composer-stack]::before,
+[data-chat-composer-stack]::after,
+[data-slot="sidebar"] button[aria-label="New thread"]::before {
+  image-rendering: pixelated;
+}
+
+:root {
+  --cx-chip: #e3efe7;
+  --cx-chip-hover: #d3e6dc;
+  --cx-chip-fg: #124736;
+  --cx-dot-on: #af7220;
+  --cx-selected: #e0eee6;
+  --cx-berry: #bd2944;
+}
+:root.dark {
+  --cx-chip: #1b322b;
+  --cx-chip-hover: #244338;
+  --cx-chip-fg: #e0f6e8;
+  --cx-dot-on: #ffd17a;
+  --cx-selected: #19332a;
+  --cx-berry: #c52e47;
+}
+
+/* Center whole 210px swags in spare titlebar space. Keep the title
+   and native controls clear. Narrow headers fit fewer, down to zero. */
+[data-chat-header]::before,
+[data-chat-header]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  width: clamp(0px, round(down, 100% - 600px, 210px), 840px);
+  height: min(40px, 100%);
+  background: var(--theme-background-image, none) left -12px / 420px 576px repeat-x;
+}
+[data-chat-header]::after {
+  background-position-y: -52px;
+  opacity: .62;
+}
+@keyframes cx-glimmer {
+  from { opacity: .19; }
+  to { opacity: .97; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-chat-header]::after { animation: cx-glimmer 2.4s steps(6, jump-none) infinite alternate; }
+}
+
+/* The two decorations live on different wrappers. T3 lets pointer
+   events pass through both wrappers to the chat underneath. */
+[data-chat-composer-overlay] {
+  anchor-scope: --cx-bar;
+  container-type: inline-size;
+  --cx-flight: 680ms;
+}
+[data-slot="composer-host"]:has([data-chat-composer-form]) { anchor-name: --cx-bar; }
+[data-chat-composer-overlay]::after,
+[data-chat-composer-overlay] > div:has(> [data-chat-composer-stack])::after {
+  content: "";
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-app-region: no-drag;
+  bottom: max(0px, anchor(--cx-bar bottom, 0px) - 3px);
+  width: clamp(0px, (100% - var(--chat-lane-inset-start, 0px) - var(--chat-lane-inset-end, 0px) - anchor-size(--cx-bar width, 100%)) / 2 - 9px, 84px);
+  aspect-ratio: 84 / 96;
+  /* Four rows of 84 x 96 poses, starting 92px into the 420 x 576 texture. */
+  --cx-row: 0;
+  --cx-col: 0;
+  --cx-x: calc(var(--cx-col) + var(--cx-frame));
+  --cx-y: var(--cx-row);
+  background: var(--theme-background-image, none) no-repeat;
+  background-size: 500% 600%;
+  background-position: calc(25% * var(--cx-x)) calc((92 + var(--cx-y) * 96) * 100% / 480);
+}
+[data-chat-composer-overlay] > div:has(> [data-chat-composer-stack])::after {
+  right: min(100%, anchor(--cx-bar left, 0px) + 3px);
+  --cx-col: 1;
+  --cx-reaction: 2;
+  clip-path: polygon(5% 0, 100% 0, 100% 100%, 0 100%, 0 37%);
+}
+[data-chat-composer-overlay]::after {
+  left: min(100%, anchor(--cx-bar right, 0px) + 3px);
+  --cx-reaction: 3;
+  clip-path: polygon(26% 0, 74% 0, 100% 33%, 100% 100%, 0 100%, 0 33%);
+}
+
+@property --cx-frame { syntax: "<integer>"; inherits: false; initial-value: 0; }
+@keyframes cx-poses { from { --cx-frame: 0; } to { --cx-frame: 4; } }
+
+/* Exclude hovered descendants so the editor, controls and each of the
+   two decorations respond independently. Keep hit regions stationary. */
+@media (hover: hover) and (pointer: fine) {
+  [data-chat-composer-overlay] > div:has(> [data-chat-composer-stack]):hover:not(:has(> :hover))::after {
+    --cx-row: 1;
+    --cx-col: 0;
+    --cx-frame: 4;
+  }
+  [data-chat-composer-overlay]:hover:not(:has(> :hover))::after {
+    --cx-row: 2;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-chat-composer-overlay] > div:has(> [data-chat-composer-stack]):hover:not(:has(> :hover))::after {
+      animation: cx-poses 340ms steps(5, jump-none) infinite alternate;
+    }
+    [data-chat-composer-overlay]:hover:not(:has(> :hover))::after {
+      animation: cx-poses 620ms steps(5, jump-none) infinite alternate;
+    }
+  }
+}
+
+[data-chat-composer-overlay] > div:has(> [data-chat-composer-stack]):active:not(:has(> :active))::after {
+  --cx-hit: 0;
+  --cx-row: 3;
+  --cx-col: 0;
+  --cx-frame: 0;
+  animation: none;
+}
+[data-chat-composer-overlay]:active:not(:has(> :active))::after {
+  --cx-hit: 0;
+  --cx-row: 3;
+  --cx-col: 1;
+  animation: none;
+}
+
+/* Release launches the throw. The return transition keeps playing
+   even when the pointer leaves the character or moves into the editor. */
+@property --cx-windup { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --cx-landing { syntax: "<number>"; inherits: false; initial-value: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-chat-composer-stack]::before,
+  [data-chat-composer-stack]::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+    /* The stack is as wide as the editor. Its parent container also
+       includes the two margins. Match the size of the drawings there. */
+    --cx-room: clamp(0px, (100cqi - var(--chat-lane-inset-start, 0px) - var(--chat-lane-inset-end, 0px) - 100%) / 2 - 9px, 84px);
+    width: calc(var(--cx-room) * 48 / 84);
+    aspect-ratio: 1;
+    background: var(--theme-background-image, none) no-repeat;
+    background-size: 875% 1200%;
+    background-position-x: calc(100% * 336 / 372);
+    /* Release moves the throw from 1 to 0 at constant horizontal speed.
+       The parabola peaks halfway across, above even a multiline draft. */
+    --cx-t: var(--cx-windup);
+    --cx-arc: calc(4 * var(--cx-t) * (1 - var(--cx-t)));
+    left: calc(var(--cx-start) * var(--cx-t) + var(--cx-end) * (1 - var(--cx-t)));
+    bottom: calc((100% + 28px) * var(--cx-arc));
+    opacity: clamp(0, min(var(--cx-t), 1 - var(--cx-t)) * 18, 1);
+    transition: --cx-windup var(--cx-flight) linear;
+  }
+  [data-chat-composer-stack]::before {
+    --cx-start: calc(-3px - var(--cx-room) / 7);
+    --cx-end: calc(100% + 3px + var(--cx-room) / 2);
+    translate: -50% -70%;
+    background-position-y: calc(100% * 380 / 528);
+  }
+  [data-chat-composer-stack]::after {
+    --cx-start: calc(100% + 3px + var(--cx-room) / 2);
+    --cx-end: calc(-3px - var(--cx-room) / 2);
+    translate: -50% -114%;
+    background-position-y: calc(100% * 428 / 528);
+  }
+  [data-chat-composer-overlay] > div:active:not(:has(> :active)) > [data-chat-composer-stack]::before,
+  [data-chat-composer-overlay]:active:not(:has(> :active)) [data-chat-composer-stack]::after {
+    transition: none;
+    --cx-windup: 1;
+  }
+
+  /* Only show the landing frame while the delayed value travels from
+     one to zero, never while the sender is still held down. */
+  [data-chat-composer-overlay]::after,
+  [data-chat-composer-overlay] > div:has(> [data-chat-composer-stack])::after {
+    transition: --cx-landing 900ms linear var(--cx-flight);
+    --cx-hit: sign(min(var(--cx-landing), 1 - var(--cx-landing)));
+    --cx-x: calc((1 - var(--cx-hit)) * (var(--cx-col) + var(--cx-frame)) + var(--cx-hit) * var(--cx-reaction));
+    --cx-y: calc((1 - var(--cx-hit)) * var(--cx-row) + var(--cx-hit) * 3);
+  }
+  [data-chat-composer-overlay]:has(> div:active):not(:has(> div > :active))::after,
+  [data-chat-composer-overlay]:active:not(:has(> :active)) > div:has(> [data-chat-composer-stack])::after {
+    transition: none;
+    --cx-landing: 1;
+  }
+}
+
+/* Holly, evergreen highlights and a red send button. */
+[data-slot="sidebar"] button[aria-label="New thread"]::before {
+  content: "";
+  order: 2;
+  margin-left: auto;
+  width: 30px;
+  height: 24px;
+  pointer-events: none;
+  background: var(--theme-background-image, none) -126px -69px / 315px 432px no-repeat;
+}
+[data-slot="sidebar"] [data-sidebar-row][aria-current]:not([aria-current="false"]) {
+  background-color: var(--cx-selected) !important;
+}
+[data-slot="sidebar"] [data-sidebar-row][aria-current]:not([aria-current="false"])::before {
+  box-shadow: 0 0 7px color-mix(in srgb, var(--cx-dot-on) 48%, transparent);
+}
+[data-chat-composer-form] button:is([aria-label="Send message"], [aria-label="Submit message"],
+  [aria-label="Queue message"], [aria-label="Steer message"], [aria-label="Update queued message"]) {
+  --cx-send: var(--cx-berry);
+  --cx-send-fg: #fffaf0;
+}

@@ -1,0 +1,214 @@
+/* The pixel mask in cursor-dark.png has a seamless snow ridge in
+   the top 10px. The crystal texture starts 480px down, on the right. */
+[data-slot="composer-shell"]:has([data-chat-composer-form]) {
+  --cx-ice: #598ecb;
+  --cx-snow: #c6ddf7;
+  --cx-flake: 79 135 196;
+  --cx-frost-opacity: .60;
+  --cx-snow-radius: 16px;
+  --cx-snow-height: 96px;
+  --cx-snow-mask: var(--theme-background-image, linear-gradient(transparent, transparent));
+  --cx-wind: 0px;
+  anchor-scope: --cx-draft;
+}
+.dark [data-slot="composer-shell"] {
+  --cx-ice: #d3e6ff;
+  --cx-snow: #e2ebf9;
+  --cx-flake: 242 248 255;
+  --cx-frost-opacity: .86;
+}
+[data-chat-column]:has([data-timeline-row-kind]) [data-slot="composer-shell"] {
+  --cx-snow-radius: 24px;
+  --cx-snow-height: 82px;
+}
+
+/* The edges dip around the corners of the message box. */
+[data-slot="composer-shell"]:has([data-chat-composer-form])::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 11;
+  inset: auto calc(var(--cx-snow-radius) - 10px) 100%;
+  translate: 0 20%;
+  height: 10px;
+  image-rendering: pixelated;
+  background: linear-gradient(var(--cx-snow) 64%, color-mix(in srgb, var(--cx-snow), #669edc 34%) 64%);
+  /* The ridge uses the first 10 of the texture’s 576 logical pixels. */
+  mask: var(--cx-snow-mask) left top / 420px 5760% repeat-x;
+  clip-path: polygon(0 100%, 5px 65%, 10px 41%, 22px 0,
+    calc(100% - 22px) 0, calc(100% - 10px) 41%, calc(100% - 5px) 65%,
+    100% 100%, calc(100% - 5px) 84%, calc(100% - 11px) 80%, 11px 80%, 5px 84%);
+  transform-origin: center 80%;
+}
+
+/* Frost sits behind the text and controls. The smaller patch mirrors
+   the upper one, leaving the center clear even in a narrow pane. */
+[data-chat-composer-main-surface]::before,
+[data-chat-composer-surface]::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: 0;
+  border-radius: var(--cx-snow-radius);
+  image-rendering: pixelated;
+  background: var(--cx-ice);
+  opacity: var(--cx-frost-opacity);
+  mask: var(--cx-snow-mask) right -480px / 420px auto no-repeat;
+}
+[data-chat-composer-surface]::before {
+  transform: rotate(180deg);
+  mask-size: 246px auto;
+  mask-position: right -281.143px;
+}
+
+@property --cx-drop { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+/* Only move the background. A translated tile can enlarge the scroll
+   area even when clip-path hides the part below the message box. */
+[data-slot="composer-host"] [data-chat-composer-form] {
+  &::before, &::after, & > div:has(> [data-chat-composer-main-surface])::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    bottom: calc(100% + 4px);
+    inset-inline: 18px;
+    height: var(--cx-snow-height);
+    mask-image: linear-gradient(transparent, black 20%);
+    /* Wrap each square independently. All layers share a one-tile fall. */
+    --cx-dx: calc(var(--cx-sway) * sin(var(--cx-drop) * 1turn));
+    --cx-dy: calc(var(--cx-drop) * 100%);
+    --cx-dust: linear-gradient(rgb(var(--cx-flake) / .52) 0 0);
+    --cx-mist: linear-gradient(rgb(var(--cx-flake) / .28) 0 0);
+    --cx-bright: linear-gradient(rgb(var(--cx-flake) / .75) 0 0);
+    --cx-sway: 4px;
+    --cx-speed: 5.5s;
+    --cx-depth: .4;
+  }
+  &::before {
+    background:
+      var(--cx-mist) calc(3% + var(--cx-dx)) mod(51% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-dust) calc(9% + var(--cx-dx)) mod(17% + var(--cx-dy), 100%) / 1px 1px,
+      var(--cx-dust) calc(19% + var(--cx-dx)) mod(73% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-mist) calc(22% + var(--cx-dx)) mod(44% + var(--cx-dy), 100%) / 1px 1px,
+      var(--cx-mist) calc(31% + var(--cx-dx)) mod(83% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-dust) calc(42% + var(--cx-dx)) mod(23% + var(--cx-dy), 100%) / 1px 1px,
+      var(--cx-dust) calc(65% + var(--cx-dx)) mod(60% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-mist) calc(71% + var(--cx-dx)) mod(14% + var(--cx-dy), 100%) / 1px 1px,
+      var(--cx-mist) calc(81% + var(--cx-dx)) mod(75% + var(--cx-dy), 100%) / 1px 1px,
+      var(--cx-dust) calc(93% + var(--cx-dx)) mod(33% + var(--cx-dy), 100%) / 2px 2px;
+    background-repeat: no-repeat;
+  }
+  &::after {
+    --cx-sway: -7px;
+    --cx-speed: 3.8s;
+    --cx-depth: .7;
+    background:
+      var(--cx-dust) calc(4% + var(--cx-dx)) mod(12% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-bright) calc(17% + var(--cx-dx)) mod(36% + var(--cx-dy), 100%) / 1px 1px,
+      var(--cx-mist) calc(29% + var(--cx-dx)) mod(92% + var(--cx-dy), 100%) / 3px 3px,
+      var(--cx-dust) calc(39% + var(--cx-dx)) mod(57% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-dust) calc(45% + var(--cx-dx)) mod(21% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-dust) calc(61% + var(--cx-dx)) mod(9% + var(--cx-dy), 100%) / 3px 3px,
+      var(--cx-bright) calc(70% + var(--cx-dx)) mod(68% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-bright) calc(87% + var(--cx-dx)) mod(43% + var(--cx-dy), 100%) / 2px 2px;
+    background-repeat: no-repeat;
+  }
+  & > div:has(> [data-chat-composer-main-surface])::before {
+    --cx-sway: 6px;
+    --cx-speed: 2.8s;
+    --cx-depth: 1;
+    background:
+      var(--cx-bright) calc(6% + var(--cx-dx)) mod(82% + var(--cx-dy), 100%) / 3px 3px,
+      var(--cx-dust) calc(18% + var(--cx-dx)) mod(55% + var(--cx-dy), 100%) / 3px 3px,
+      var(--cx-bright) calc(34% + var(--cx-dx)) mod(26% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-mist) calc(41% + var(--cx-dx)) mod(76% + var(--cx-dy), 100%) / 2px 2px,
+      var(--cx-bright) calc(54% + var(--cx-dx)) mod(46% + var(--cx-dy), 100%) / 3px 3px,
+      var(--cx-dust) calc(77% + var(--cx-dx)) mod(31% + var(--cx-dy), 100%) / 3px 3px,
+      var(--cx-bright) calc(90% + var(--cx-dx)) mod(64% + var(--cx-dy), 100%) / 3px 3px;
+    background-repeat: no-repeat;
+  }
+}
+@keyframes cx-snowfall { to { --cx-drop: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="composer-host"] [data-chat-composer-form] {
+    &::before, &::after, & > div:has(> [data-chat-composer-main-surface])::before {
+      animation: cx-snowfall var(--cx-speed) linear infinite;
+      translate: calc(var(--cx-depth) * var(--cx-wind)) 0;
+      transition: translate .5s ease;
+    }
+  }
+
+  /* Measure the text, keeping the contenteditable box full width. The
+     snow grows within a single paragraph, including pasted text. */
+  [data-slot="composer-shell"] .composer-tiptap > p:only-child:not(:has(> br:only-child)) {
+    anchor-name: --cx-draft;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+  [data-slot="composer-shell"]:has([data-chat-composer-form])::after {
+    height: min(27px, calc(10px + anchor-size(--cx-draft width, 0px) / 22));
+    transition: transform 1.6s cubic-bezier(.23, 1, .32, 1), opacity .5s ease;
+  }
+  [data-slot="composer-shell"]:has(.composer-tiptap > :nth-child(2))::after {
+    height: 30px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Only the thin ledge accepts a press. It refills after release.
+     Exclude presses on descendants so the whole editor remains usable. */
+  [data-slot="composer-shell"]:has([data-chat-composer-form])::after {
+    pointer-events: auto;
+    cursor: grab;
+    user-select: none;
+  }
+  [data-slot="composer-shell"]:active:not(:has(> :active))::after {
+    transform: scaleY(.12);
+    opacity: .18;
+    transition-duration: .15s;
+    cursor: grabbing;
+  }
+
+  /* Three depths of snow answer the same gust by different amounts. */
+  [data-slot="composer-host"]:hover { --cx-wind: 8px; }
+  [data-slot="composer-host"]:has([data-chat-composer-actions]:hover) { --cx-wind: -18px; }
+  [data-slot="composer-host"]:has([data-chat-composer-footer] > :not([data-chat-composer-actions]):hover) { --cx-wind: 18px; }
+
+  /* Brushing either end of the bar lifts powder from that corner. */
+  [data-chat-composer-form]:has([data-chat-composer-footer] > :not([data-chat-composer-actions]):hover) { --cx-spray-left: 12px; --cx-spray-right: auto; }
+  [data-chat-composer-form]:has(
+    [data-chat-composer-footer] > :not([data-chat-composer-actions]):hover,
+    [data-chat-composer-actions] button:hover
+  )
+    > div:has(> [data-chat-composer-main-surface])::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: auto var(--cx-spray-right, 12px) calc(100% + 4px) var(--cx-spray-left, auto);
+    width: 84px;
+    height: 42px;
+    --cx-powder: linear-gradient(rgb(var(--cx-flake) / .9) 0 0);
+    background:
+      var(--cx-powder) 7% 76% / 2px 2px,
+      var(--cx-powder) 22% 42% / 3px 3px,
+      var(--cx-powder) 31% 82% / 2px 2px,
+      var(--cx-powder) 38% 25% / 2px 2px,
+      var(--cx-powder) 51% 9% / 2px 2px,
+      var(--cx-powder) 54% 66% / 3px 3px,
+      var(--cx-powder) 67% 31% / 2px 2px,
+      var(--cx-powder) 75% 55% / 3px 3px,
+      var(--cx-powder) 88% 76% / 2px 2px,
+      var(--cx-powder) 98% 40% / 2px 2px;
+    background-repeat: no-repeat;
+    transform-origin: center bottom;
+    animation: cx-powder .75s linear both;
+  }
+  @keyframes cx-powder {
+    0% { opacity: 0; transform: scale(.38, .08); }
+    18% { opacity: 1; transform: translateY(-5px) scale(.64, .58); }
+    52% { opacity: .78; transform: translateY(-7px) scale(.9, 1); }
+    100% { opacity: 0; transform: translateY(3px) scale(1.2, .74); }
+  }
+}
